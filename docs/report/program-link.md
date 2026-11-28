@@ -4,13 +4,16 @@
 
 Repository https://github.com/anhpd-glinteco/face-mask-detection
 
-Phiên bản frontend dùng cho demo local ngày 05/11/2026 https://github.com/anhpd-glinteco/face-mask-detection/tree/84758d86d9fc7046abf17708e551242e33f1e723
+Mã nguồn tích hợp cho demo local https://github.com/anhpd-glinteco/face-mask-detection/tree/4c57348ce8f289da1a471efa3e5d840ba982b225
 
-Commit 84758d86d9fc7046abf17708e551242e33f1e723. Phiên bản này đã được kiểm thử local; pull request đang chờ rà soát.
+Commit 4c57348ce8f289da1a471efa3e5d840ba982b225 kết hợp phần fine-tune, báo cáo
+và frontend. Lượt demo ngày 05/11/2026 dùng frontend 84758d8. Xem
+[bàn giao tích hợp](../handoffs/2026-11-29-integrate-local-demo.md) để biết phạm vi
+kiểm chứng mới và các ca còn cần nghiệm thu.
 
 ## Chuẩn bị môi trường local
 
-Mở PowerShell tại thư mục mã nguồn đúng phiên bản. Cần Python 3.12, Node.js, npm và các thư viện Python theo README trong services/inference. Máy thử nghiệm dùng Windows, CPU i5-13500H, Torch 2.9.0+cpu/TorchVision 0.24.0+cpu. Khi chuyển sang máy khác, cần kiểm tra lại bước cài đặt.
+Mở PowerShell tại thư mục mã nguồn đúng phiên bản. Cần Python 3.12, Node.js 22, npm và các thư viện Python theo README trong services/inference. Máy thử nghiệm dùng Windows, CPU i5-13500H, Torch 2.9.0+cpu/TorchVision 0.24.0+cpu. Khi chuyển sang máy khác, chạy lại các bước cài đặt và kiểm tra readiness trước khi demo.
 
 Nhóm chuẩn bị riêng checkpoint fine-tune và đặt tại local-models/best.pt ở gốc dự án. Đây là trọng số nội bộ, không có trong repository; cần có tệp này để chạy nhận diện.
 
