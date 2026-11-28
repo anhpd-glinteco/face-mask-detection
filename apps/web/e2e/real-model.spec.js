@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LABELS } from '../lib/detection-labels';
+import { LABELS, OPERATING_THRESHOLD } from '../lib/detection-labels';
 import { uploadImage } from './image-fixture';
 
 test('real checkpoint image response, labels and resized overlay', async ({ page, request }, testInfo) => {
@@ -18,7 +18,7 @@ test('real checkpoint image response, labels and resized overlay', async ({ page
   expect(body.image).toEqual({ width: 320, height: 240 });
   // The pinned internal checkpoint produces boxes on this synthetic image; this is not an accuracy assertion.
   expect(body.detections.length).toBeGreaterThan(0);
-  for (const [index, detection] of body.detections.entries()) {
+  for (const detection of body.detections) {
     expect(detection.label).toBe([undefined, 'with_mask', 'without_mask', 'mask_worn_incorrectly'][detection.class_id]);
     expect(Number.isFinite(detection.confidence)).toBe(true);
     expect(detection.confidence).toBeGreaterThanOrEqual(0);
@@ -31,17 +31,29 @@ test('real checkpoint image response, labels and resized overlay', async ({ page
     expect(y2).toBeGreaterThan(y1);
     expect(x2).toBeLessThanOrEqual(320);
     expect(y2).toBeLessThanOrEqual(240);
-    const row = page.getByRole('list', { name: 'Danh sách đối tượng phát hiện' }).getByRole('listitem').nth(index);
-    await expect(row).toContainText(`${index + 1}. ${LABELS[detection.label]}`);
-    if (detection.confidence < .15) await expect(row).toContainText('Chưa chắc chắn');
-    else await expect(row).not.toContainText('Chưa chắc chắn');
-    await expect(row).toContainText(`${Math.round(detection.confidence * 100)}%`);
   }
   for (const value of Object.values(body.timing_ms)) {
     expect(Number.isFinite(value)).toBe(true);
     expect(value).toBeGreaterThanOrEqual(0);
   }
-  await expect(page.getByRole('list', { name: 'Danh sách đối tượng phát hiện' }).getByRole('listitem')).toHaveCount(body.detections.length);
+  const accepted = body.detections.filter(detection => detection.confidence >= OPERATING_THRESHOLD);
+  const weak = body.detections.filter(detection => detection.confidence < OPERATING_THRESHOLD);
+  const acceptedRows = page.getByRole('list', { name: 'Danh sách đối tượng phát hiện' }).getByRole('listitem');
+  const weakList = page.getByRole('list', { name: 'Dự đoán chưa chắc chắn' });
+  const weakRows = weakList.getByRole('listitem');
+  await expect(acceptedRows).toHaveCount(accepted.length);
+  await expect(weakList).toBeHidden();
+  if (weak.length) {
+    const toggle = page.getByRole('button', { name: `Xem dự đoán chưa chắc chắn (${weak.length})` });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(weakRows).toHaveCount(weak.length);
+  }
+
+  const expectedRow = (detection, index, uncertain) =>
+    `${index + 1}. ${LABELS[detection.label]}${uncertain ? 'Chưa chắc chắn' : ''}${Math.round(detection.confidence * 100)}%`;
+  await expect(acceptedRows).toHaveText(accepted.map((detection, index) => expectedRow(detection, index, false)));
+  await expect(weakRows).toHaveText(weak.map((detection, index) => expectedRow(detection, accepted.length + index, true)));
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await expect.poll(() => page.evaluate(() => {

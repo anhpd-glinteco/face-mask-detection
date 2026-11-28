@@ -7,11 +7,12 @@
 - Ảnh tải lên, video tải lên và webcam.
 - Bounding box, nhãn và confidence.
 - Ba lớp: `with_mask`, `without_mask`, `mask_worn_incorrectly`.
-- `uncertain` là trạng thái trình bày, không phải lớp train. Confidence gốc < 0.15
-  được giữ và đánh dấu “Chưa chắc chắn” bằng chữ, màu riêng và bbox nét đứt;
-  >= 0.15 đạt ngưỡng. Cả ba luồng đếm riêng hai nhóm trong ảnh/frame hiện tại.
-  API schema 1.0 giữ nhãn/confidence/bbox và score floor 0.001; UI so sánh trước làm tròn.
-  Ngưỡng 0.15 lấy từ validation P4, không bảo đảm dự đoán đúng hoặc mở quality gate.
+- Giao diện mặc định hiện các phát hiện có confidence gốc từ 0,15. Có thể mở
+  nhóm “Chưa chắc chắn” để xem các dự đoán dưới ngưỡng cùng bounding box.
+  Cả ba luồng đếm riêng hai nhóm trong ảnh hoặc frame hiện tại. API giữ nguyên
+  ba lớp, schema 1.0 và score floor 0,001.
+- Video khi tạm dừng hoặc kết thúc và webcam khi bấm Dừng giữ frame đã phân tích,
+  timestamp và thống kê cuối. Webcam giải phóng camera khi dừng.
 - Thống kê theo frame; không tài khoản, database hoặc lịch sử.
 - Không lưu ảnh/video và không ghi media vào log.
 
@@ -25,7 +26,8 @@ Video và webcam dùng HTTP frame sampling có backpressure. MVP không upload t
 
 - Next.js, TypeScript, CSS, Canvas 2D.
 - Python, FastAPI, Pydantic, Pillow.
-- PyTorch + SSDLite320 MobileNetV3: baseline nội bộ đã train/đánh giá; chất lượng thấp, quyền ảnh/scene chưa xác minh. Xem [model card](docs/model-card.md).
+- PyTorch + SSDLite320 MobileNetV3. Bản demo dùng checkpoint COCO fine-tune nội bộ.
+  Xem [model card](docs/model-card.md) và [kết quả fine-tune](docs/handoffs/2026-11-05-pretrained-ssdlite.md).
 - Vitest/React Testing Library, Pytest và Playwright.
 - GitHub Actions và Docker Compose; chưa có hosted preview được kiểm chứng.
 
@@ -42,9 +44,11 @@ docs                     ADRs, dataset/model cards and test plan
 
 ## Local development
 
+Để demo cả ba luồng với checkpoint nội bộ, dùng [hướng dẫn chương trình](docs/report/program-link.md).
+
 ### Frontend
 
-Node 22 (CI); local P11 dùng Node 24.19.0. PowerShell, từ repository root:
+Node 22. PowerShell, từ repository root:
 
 ```powershell
 cd apps/web

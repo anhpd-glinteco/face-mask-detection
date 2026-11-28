@@ -6,7 +6,8 @@ Deployment gate CLOSED; bước tiếp #45 → #42. Các checkpoint cũ bên dư
 
 # Bàn giao các phiên
 
-**Mới nhất 02/11:** [Bộ nộp, webcam laptop và hai Sheet cập nhật](2026-11-02-submission.md).
+**Mới nhất 29/11:** [Tích hợp bản demo local](2026-11-29-integrate-local-demo.md).
+Hồ sơ đồ án v2 xem tại [bàn giao báo cáo 08/11](2026-11-08-report-layout.md).
 Các bảng lịch sử bên dưới không thay thế kết quả và giới hạn của phiên mới nhất.
 
 Đọc [kế hoạch](../plan.md) trước khi thực hiện. Đây là chỉ mục tiến độ, không là
