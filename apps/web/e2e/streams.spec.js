@@ -11,7 +11,7 @@ test('video and webcam sampling, errors, stale results and cleanup', async ({ pa
   let width=320,height=240,scenario='success',requests=0,pending=null;
   const response = () => ({schema_version:'1.0',image:{width,height},model:{name:'synthetic-fixture',version:'p8-v1'},
     detections:[{class_id:1,label:'with_mask',confidence:.98,bbox:{x1:0,y1:0,x2:width/3,y2:height/3}},
-    {class_id:2,label:'without_mask',confidence:.9,bbox:{x1:width-30,y1:height-30,x2:width,y2:height}}],
+    {class_id:2,label:'without_mask',confidence:.1499,bbox:{x1:width-30,y1:height-30,x2:width,y2:height}}],
     timing_ms:{preprocess:1,inference:2,postprocess:1}});
   const fulfill = (route,body=response(),status=200) => route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
   await page.route('**/fixture.webm', route=>route.fulfill({path:fixtureRoot+'/landscape.webm',contentType:'video/webm'}));
@@ -42,6 +42,11 @@ test('video and webcam sampling, errors, stale results and cleanup', async ({ pa
   });
   const camera=()=>page.getByRole('region',{name:'Phân tích webcam',exact:true});
   async function snapshot() {
+    if (!await page.getByRole('button', {name: 'Xem dự đoán chưa chắc chắn (1)'}).getAttribute('aria-expanded').then(v=>v==='true')) {
+      await page.getByRole('button', {name: 'Xem dự đoán chưa chắc chắn (1)'}).click();
+    }
+    await expect(page.locator('.detection-uncertain')).toContainText('Chưa chắc chắn');
+    await expect(page.getByLabel('Thống kê detection')).toHaveText('1 phát hiện đạt ngưỡng trong frame · 1 chưa chắc chắn');
     await page.getByRole('region',{name:'Frame đã phân tích',exact:true}).waitFor();
     await page.waitForFunction(()=>{
       const image=[...document.querySelectorAll('.video-workspace img')].find(e=>e.getBoundingClientRect().width>0);
@@ -80,6 +85,7 @@ test('video and webcam sampling, errors, stale results and cleanup', async ({ pa
       await page.screenshot({path:testInfo.outputPath('webcam.png'),fullPage:true});
       await camera().getByRole('button',{name:'Dừng',exact:true}).click();
       await tracksEnded();
+      await expect(camera().getByRole('region',{name:'Frame đã phân tích'})).toContainText('Đã dừng — kết quả frame cuối');
       const frozen=await camera().getByRole('region',{name:'Thống kê lấy mẫu'}).innerText();
       const count=requests; await page.waitForTimeout(450);
       assert(requests===count,'requests after stop');
@@ -130,7 +136,7 @@ test('video and webcam sampling, errors, stale results and cleanup', async ({ pa
     await fulfill(videoPending.route,videoPending.body).catch(()=>{});
     await page.waitForTimeout(250);
     assert(requests===videoCount,'request after video pause');
-    assert(await page.getByRole('region',{name:'Frame đã phân tích',exact:true}).count()===0,'stale video snapshot');
+    await expect(page.getByRole('region',{name:'Frame đã phân tích',exact:true})).toContainText('Đã dừng — kết quả frame cuối');
     results.push({name:'video-backpressure-pause-stale',status:'PASS'});
     scenario='success';
     await page.getByRole('button',{name:'Webcam',exact:true}).click();

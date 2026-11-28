@@ -1,3 +1,9 @@
+# Checkpoint mới nhất — 21/10/2026
+
+[Dependency security #46](2026-10-21-dependency-security.md): bản vá và residual
+audit risk, tiếp sau [product acceptance](2026-10-21-product-acceptance.md).
+Deployment gate CLOSED; bước tiếp #45 → #42. Các checkpoint cũ bên dưới là lịch sử.
+
 # Bàn giao các phiên
 
 **Mới nhất 02/11:** [Bộ nộp, webcam laptop và hai Sheet cập nhật](2026-11-02-submission.md).
@@ -8,6 +14,7 @@ phần trăm hoàn thành sản phẩm.
 
 | Phiên | Trạng thái | Bàn giao |
 |---|---|---|
+| Product acceptance 21/10 | Fresh dependencies + ảnh browser/checkpoint thật đạt; đối chiếu issues, Docker và npm audit có task riêng | [Acceptance](../product-acceptance.md), [bàn giao](2026-10-21-product-acceptance.md) |
 | P0 | Đã kiểm tra nền; Docker runtime và browser→API smoke chưa xác minh | [Hiện trạng và checks](2026-10-17-baseline.md) |
 | P1 | Bộ phân tích/thiết kế ban đầu đã soạn; chưa là thiết kế nghiệm thu | [Bàn giao P1](2026-10-17-p1.md) |
 | P2 | Khôi phục công bố MakeML; curated pass kỹ thuật, còn quyền từng ảnh và scene grouping | [Provenance mới nhất](2026-10-17-p2-provenance.md), [review curated](2026-10-17-p2-review.md), [audit gốc](2026-10-17-p2.md) |
@@ -24,6 +31,7 @@ phần trăm hoàn thành sản phẩm.
 | P12 chuyển mẫu | Báo cáo mới 35 trang, giữ bản cũ và slide; còn thông tin nhóm/review | [Bàn giao chuyển mẫu](2026-10-21-p12-report-template.md) |
 | P12 review độc lập | 34 trang đã review, không có blocker kỹ thuật; còn thông tin nhóm trước nộp cuối | [Review độc lập](2026-10-21-p12-independent-review.md) |
 | P12 đồng bộ uncertainty | Bản mới 34 trang/14 slide đã QA, fixture PR #49; còn thông tin nhóm và review bản mới/slide | [Bàn giao đồng bộ](2026-10-24-p12-sync-uncertainty.md) |
+| #42 uncertainty | Shared threshold 0.15 presentation; verification and closeout in handoff | [Handoff #42](2026-10-21-detection-uncertainty.md) |
 | P13 | Chưa thực hiện | Đọc đầu vào/đầu ra tương ứng trong kế hoạch |
 
 P4 internal evaluation completed: fixed epoch 30, validation threshold 0.15,
